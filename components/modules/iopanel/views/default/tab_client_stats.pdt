@@ -1,0 +1,127 @@
+<?php if (!empty($error_message)) { ?>
+<div class="alert alert-danger">
+    <i class="fas fa-exclamation-triangle"></i> <?php echo $this->Html->safe($error_message); ?>
+</div>
+<?php } ?>
+
+<?php if (!empty($stats)) {
+    $diskPct = min(100, max(0, (float) ($stats['disk_usage_percentage'] ?? 0)));
+    $bwPct = min(100, max(0, (float) ($stats['bandwidth_usage_percentage'] ?? 0)));
+    $diskClass = $diskPct >= 90 ? 'bg-danger' : ($diskPct >= 75 ? 'bg-warning' : 'bg-info');
+    $bwClass = $bwPct >= 90 ? 'bg-danger' : ($bwPct >= 75 ? 'bg-warning' : 'bg-info');
+?>
+<h4><i class="fas fa-chart-bar"></i> <?php $this->_('Iopanel.tab_client_stats.usage_title'); ?></h4>
+
+<div class="row mb-3">
+    <div class="col-md-6 mb-3">
+        <div class="card p-3">
+            <div class="d-flex justify-content-between mb-2">
+                <strong><i class="fas fa-hdd"></i> <?php $this->_('Iopanel.tab_client_stats.disk_title'); ?></strong>
+                <span class="text-muted small">
+                    <?php echo $this->Html->safe($stats['disk_usage_pretty'] ?? '0 B'); ?> /
+                    <?php echo $this->Html->safe($stats['disk_usage_limit_pretty'] ?? 'Unlimited'); ?>
+                    (<?php echo $diskPct; ?>%)
+                </span>
+            </div>
+            <div class="progress" style="height:10px;">
+                <div class="progress-bar <?php echo $diskClass; ?>" role="progressbar" style="width: <?php echo $diskPct; ?>%;" aria-valuenow="<?php echo $diskPct; ?>" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <div class="card p-3">
+            <div class="d-flex justify-content-between mb-2">
+                <strong><i class="fas fa-tachometer-alt"></i> <?php $this->_('Iopanel.tab_client_stats.bandwidth_title'); ?></strong>
+                <span class="text-muted small">
+                    <?php echo $this->Html->safe($stats['bandwidth_usage_pretty'] ?? '0 B'); ?> /
+                    <?php echo $this->Html->safe($stats['bandwidth_usage_limit_pretty'] ?? 'Unlimited'); ?>
+                    (<?php echo $bwPct; ?>%)
+                </span>
+            </div>
+            <div class="progress" style="height:10px;">
+                <div class="progress-bar <?php echo $bwClass; ?>" role="progressbar" style="width: <?php echo $bwPct; ?>%;" aria-valuenow="<?php echo $bwPct; ?>" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?php if (!empty($quotas)) { ?>
+<h5><?php $this->_('Iopanel.tab_client_stats.quotas_title'); ?></h5>
+<div class="row mb-4">
+    <?php foreach ($quotas as $quota) { ?>
+    <div class="col-6 col-md-3 mb-2">
+        <div class="card p-2">
+            <div class="text-muted small"><?php echo $this->Html->safe($quota['label']); ?></div>
+            <div class="font-weight-bold">
+                <?php echo (int) $quota['used']; ?>
+                <span class="text-muted small">/ <?php echo $this->Html->safe($quota['limit']); ?></span>
+            </div>
+        </div>
+    </div>
+    <?php } ?>
+</div>
+<?php } ?>
+<?php } ?>
+
+<h4><i class="fas fa-server"></i> <?php $this->_('Iopanel.tab_client_stats.info_title'); ?></h4>
+<div class="table-responsive">
+    <table class="table table-striped table-bordered">
+        <tbody>
+            <tr>
+                <th style="width:30%;">Primary Domain</th>
+                <td><code><?php echo $this->Html->safe($account['primary_domain'] ?? ($service_fields->iopanel_domain ?? '')); ?></code></td>
+            </tr>
+            <tr>
+                <th>Username</th>
+                <td><code><?php echo $this->Html->safe($account['username'] ?? ($service_fields->iopanel_username ?? '')); ?></code></td>
+            </tr>
+            <tr>
+                <th>Package</th>
+                <td><?php echo $this->Html->safe($account['package'] ?? ''); ?></td>
+            </tr>
+            <tr>
+                <th>Control Panel URL</th>
+                <td>
+                    <?php if (!empty($panel_url)) { ?>
+                    <a href="<?php echo $this->Html->safe($panel_url); ?>" target="_blank" rel="noopener noreferrer">
+                        <?php echo $this->Html->safe($panel_url); ?>
+                    </a>
+                    <?php } ?>
+                </td>
+            </tr>
+            <tr>
+                <th>IPv4 Address</th>
+                <td><code><?php echo $this->Html->safe($account['ipv4'] ?? ($service_fields->iopanel_ip ?? 'N/A')); ?></code></td>
+            </tr>
+            <?php if (!empty($account['ipv6'])) { ?>
+            <tr>
+                <th>IPv6 Address</th>
+                <td><code><?php echo $this->Html->safe($account['ipv6']); ?></code></td>
+            </tr>
+            <?php } ?>
+            <?php if (!empty($account['home_dir'])) { ?>
+            <tr>
+                <th>Home Directory</th>
+                <td><code><?php echo $this->Html->safe($account['home_dir']); ?></code></td>
+            </tr>
+            <?php } ?>
+            <?php if (!empty($account)) { ?>
+            <tr>
+                <th>Enabled Features</th>
+                <td>
+                    <span class="badge <?php echo !empty($account['auto_ssl']) ? 'badge-success' : 'badge-secondary'; ?>">AutoSSL: <?php echo !empty($account['auto_ssl']) ? 'On' : 'Off'; ?></span>
+                    <span class="badge <?php echo !empty($account['backup']) ? 'badge-success' : 'badge-secondary'; ?>">Backups: <?php echo !empty($account['backup']) ? 'On' : 'Off'; ?></span>
+                    <span class="badge <?php echo (($account['shell'] ?? '/bin/false') === '/bin/bash') ? 'badge-success' : 'badge-secondary'; ?>">SSH: <?php echo (($account['shell'] ?? '/bin/false') === '/bin/bash') ? 'On' : 'Off'; ?></span>
+                </td>
+            </tr>
+            <?php } ?>
+            <?php if (!empty($nameservers)) { ?>
+            <tr>
+                <th>Nameservers</th>
+                <td><?php echo $this->Html->safe(implode(', ', $nameservers)); ?></td>
+            </tr>
+            <?php } ?>
+        </tbody>
+    </table>
+</div>

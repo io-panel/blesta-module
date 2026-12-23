@@ -1,0 +1,232 @@
+<style>
+.iop-blesta {
+    --iop-accent: #00a6fb;
+    --iop-accent-dark: #0284c7;
+    --iop-border: #e2e8f0;
+    --iop-surface: #f8fafc;
+}
+.iop-blesta .iop-section {
+    border: 1px solid var(--iop-border);
+    border-radius: 8px;
+    padding: 18px;
+    margin-bottom: 18px;
+    background: #ffffff;
+}
+.iop-blesta .iop-section h4 {
+    margin-top: 0;
+    margin-bottom: 14px;
+    font-size: 1rem;
+    font-weight: 700;
+}
+.iop-blesta .iop-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.iop-blesta .iop-inline-form {
+    display: inline-block;
+    margin: 0;
+}
+</style>
+
+<div class="iop-blesta">
+    <?php if (!empty($success_message)) { ?>
+    <div class="alert alert-success">
+        <i class="fas fa-check-circle"></i> <?php echo $this->Html->safe($success_message); ?>
+    </div>
+    <?php } ?>
+
+    <?php if (!empty($error_message)) { ?>
+    <div class="alert alert-danger">
+        <i class="fas fa-exclamation-triangle"></i> <?php echo $this->Html->safe($error_message); ?>
+    </div>
+    <?php } ?>
+
+    <?php if (empty($is_active)) { ?>
+    <div class="alert alert-warning">
+        This hosting service is not currently active. Quick actions are available once the service is active.
+    </div>
+    <?php } else { ?>
+
+    <!-- One-Click SSO Section -->
+    <div class="iop-section">
+        <h4><i class="fas fa-sign-in-alt"></i> <?php $this->_('Iopanel.tab_client_actions.sso_heading'); ?></h4>
+        <div class="iop-btn-row">
+            <?php
+            $this->Form->create(null, ['target' => '_blank', 'class' => 'iop-inline-form']);
+            $this->Form->fieldHidden('iopanel_action', 'sso_panel');
+            ?>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-external-link-alt"></i> <?php $this->_('Iopanel.tab_client_actions.btn_panel'); ?>
+            </button>
+            <?php $this->Form->end(); ?>
+
+            <?php
+            $this->Form->create(null, ['target' => '_blank', 'class' => 'iop-inline-form']);
+            $this->Form->fieldHidden('iopanel_action', 'sso_webmail');
+            ?>
+            <button type="submit" class="btn btn-light border">
+                <i class="fas fa-envelope"></i> <?php $this->_('Iopanel.tab_client_actions.btn_webmail'); ?>
+            </button>
+            <?php $this->Form->end(); ?>
+
+            <?php
+            $this->Form->create(null, ['target' => '_blank', 'class' => 'iop-inline-form']);
+            $this->Form->fieldHidden('iopanel_action', 'sso_phpmyadmin');
+            ?>
+            <button type="submit" class="btn btn-light border">
+                <i class="fas fa-database"></i> <?php $this->_('Iopanel.tab_client_actions.btn_phpmyadmin'); ?>
+            </button>
+            <?php $this->Form->end(); ?>
+        </div>
+    </div>
+
+    <!-- Self-Service Tools -->
+    <div class="iop-section">
+        <h4><i class="fas fa-bolt"></i> <?php $this->_('Iopanel.tab_client_actions.quick_tools_heading'); ?></h4>
+        <div class="iop-btn-row">
+            <?php
+            $this->Form->create(null, ['class' => 'iop-inline-form']);
+            $this->Form->fieldHidden('iopanel_action', 'run_autossl');
+            ?>
+            <button type="submit" class="btn btn-light border">
+                <i class="fas fa-lock"></i> <?php $this->_('Iopanel.tab_client_actions.btn_run_autossl'); ?>
+            </button>
+            <?php $this->Form->end(); ?>
+
+            <?php
+            $this->Form->create(null, ['class' => 'iop-inline-form']);
+            $this->Form->fieldHidden('iopanel_action', 'create_backup');
+            ?>
+            <button type="submit" class="btn btn-light border">
+                <i class="fas fa-archive"></i> <?php $this->_('Iopanel.tab_client_actions.btn_create_backup'); ?>
+            </button>
+            <?php $this->Form->end(); ?>
+        </div>
+
+        <?php if (!empty($backup_info['job']) && ($backup_info['job']['status'] ?? '') === 'running') { ?>
+        <div class="alert alert-info mt-3 mb-0">
+            <i class="fas fa-spinner fa-spin"></i>
+            Backup job (<?php echo $this->Html->safe($backup_info['job']['description'] ?? 'Full Backup'); ?>) is currently running in the background.
+        </div>
+        <?php } elseif (!empty($backup_info['backups']) && is_array($backup_info['backups'])) { ?>
+        <p class="text-muted small mt-3 mb-0">
+            <i class="fas fa-check-circle text-success"></i>
+            <?php echo count($backup_info['backups']); ?> backup archive(s) ready in ioPanel
+            (latest: <code><?php echo $this->Html->safe($backup_info['backups'][0]['filename'] ?? ''); ?></code>,
+            <?php echo $this->Html->safe($backup_info['backups'][0]['size_pretty'] ?? ''); ?>).
+        </p>
+        <?php } ?>
+    </div>
+
+    <!-- Quick Email Manager -->
+    <div class="iop-section">
+        <h4><i class="fas fa-envelope-open-text"></i> <?php $this->_('Iopanel.tab_client_actions.email_heading'); ?></h4>
+
+        <?php if (!empty($mail_domains)) { ?>
+        <?php
+        $this->Form->create(null, ['class' => 'mb-3']);
+        $this->Form->fieldHidden('iopanel_action', 'create_email');
+        ?>
+        <div class="row">
+            <div class="col-md-3 form-group">
+                <?php
+                $this->Form->label($this->_('Iopanel.tab_client_actions.field_email_user', true), 'email_user');
+                $this->Form->fieldText('email_user', '', ['id' => 'email_user', 'class' => 'form-control', 'placeholder' => 'info', 'required' => 'required']);
+                ?>
+            </div>
+            <div class="col-md-3 form-group">
+                <?php
+                $this->Form->label($this->_('Iopanel.tab_client_actions.field_email_domain', true), 'email_domain');
+                $this->Form->fieldSelect('email_domain', $mail_domains, null, ['id' => 'email_domain', 'class' => 'form-control']);
+                ?>
+            </div>
+            <div class="col-md-3 form-group">
+                <?php
+                $this->Form->label($this->_('Iopanel.tab_client_actions.field_email_password', true), 'email_password');
+                $this->Form->fieldPassword('email_password', ['id' => 'email_password', 'class' => 'form-control', 'minlength' => 8, 'maxlength' => 128, 'required' => 'required']);
+                ?>
+            </div>
+            <div class="col-md-3 form-group">
+                <?php
+                $this->Form->label($this->_('Iopanel.tab_client_actions.field_email_quota', true), 'email_quota');
+                $this->Form->fieldText('email_quota', '500', ['id' => 'email_quota', 'type' => 'number', 'min' => 0, 'class' => 'form-control']);
+                ?>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus"></i> <?php $this->_('Iopanel.tab_client_actions.btn_create_email'); ?>
+        </button>
+        <?php $this->Form->end(); ?>
+        <?php } ?>
+
+        <?php if (!empty($email_accounts)) { ?>
+        <div class="table-responsive mt-3">
+            <table class="table table-striped table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Email Address</th>
+                        <th>Storage Used</th>
+                        <th class="text-right">Webmail</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($email_accounts as $mail) { ?>
+                    <tr>
+                        <td><strong><?php echo $this->Html->safe($mail['email'] ?? ''); ?></strong></td>
+                        <td>
+                            <?php echo $this->Html->safe($mail['quota_used_pretty'] ?? '0 B'); ?>
+                            /
+                            <?php
+                            $q = (int) ($mail['quota'] ?? 0);
+                            echo $q > 0 ? $q . ' MB' : 'Unlimited';
+                            ?>
+                        </td>
+                        <td class="text-right">
+                            <?php
+                            $this->Form->create(null, ['target' => '_blank', 'class' => 'iop-inline-form']);
+                            $this->Form->fieldHidden('iopanel_action', 'sso_webmail');
+                            $this->Form->fieldHidden('mailbox', $mail['email'] ?? '');
+                            ?>
+                            <button type="submit" class="btn btn-light btn-sm border">
+                                <i class="fas fa-external-link-alt"></i> <?php $this->_('Iopanel.tab_client_actions.btn_open_webmail'); ?>
+                            </button>
+                            <?php $this->Form->end(); ?>
+                        </td>
+                    </tr>
+                    <?php } ?>
+                </tbody>
+            </table>
+        </div>
+        <?php } ?>
+    </div>
+
+    <!-- Change Password -->
+    <div class="iop-section">
+        <h4><i class="fas fa-key"></i> <?php $this->_('Iopanel.tab_client_actions.change_password_heading'); ?></h4>
+        <?php
+        $this->Form->create();
+        $this->Form->fieldHidden('iopanel_action', 'change_password');
+        ?>
+        <div class="row">
+            <div class="col-md-6 form-group">
+                <?php
+                $this->Form->label($this->_('Iopanel.tab_client_actions.field_password', true), 'iopanel_password');
+                $this->Form->fieldPassword('iopanel_password', ['id' => 'iopanel_password', 'class' => 'form-control', 'minlength' => 8, 'maxlength' => 128, 'required' => 'required']);
+                ?>
+            </div>
+            <div class="col-md-6 form-group">
+                <?php
+                $this->Form->label($this->_('Iopanel.tab_client_actions.field_confirm_password', true), 'iopanel_confirm_password');
+                $this->Form->fieldPassword('iopanel_confirm_password', ['id' => 'iopanel_confirm_password', 'class' => 'form-control', 'minlength' => 8, 'maxlength' => 128, 'required' => 'required']);
+                ?>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">
+            <i class="fas fa-save"></i> <?php $this->_('Iopanel.tab_client_actions.btn_change_password'); ?>
+        </button>
+        <?php $this->Form->end(); ?>
+    </div>
+
+    <?php } ?>
+</div>

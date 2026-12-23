@@ -1,0 +1,154 @@
+<?php
+$this->Widget->clear();
+$this->Widget->setLinkButtons([]);
+$this->Widget->create($this->_('Iopanel.add_row.box_title', true));
+?>
+<div class="inner">
+    <?php $this->Form->create(); ?>
+    <div class="title_row first">
+        <h3><?php $this->_('Iopanel.add_row.basic_title'); ?></h3>
+    </div>
+    <div class="pad">
+        <ul>
+            <li>
+                <?php
+                $this->Form->label($this->_('Iopanel.row_meta.server_name', true), 'server_name');
+                $this->Form->fieldText('server_name', $vars->server_name ?? '', ['id' => 'server_name', 'placeholder' => 'ioPanel Server 01']);
+                ?>
+            </li>
+            <li>
+                <?php
+                $this->Form->label($this->_('Iopanel.row_meta.host_name', true), 'host_name');
+                $this->Form->fieldText('host_name', $vars->host_name ?? '', ['id' => 'host_name', 'placeholder' => 'panel.example.com']);
+                ?>
+            </li>
+            <li>
+                <?php
+                $this->Form->label($this->_('Iopanel.row_meta.ip_address', true), 'ip_address');
+                $this->Form->fieldText('ip_address', $vars->ip_address ?? '', ['id' => 'ip_address', 'placeholder' => '203.0.113.10']);
+                ?>
+            </li>
+            <li>
+                <?php
+                $this->Form->label($this->_('Iopanel.row_meta.port', true), 'port');
+                $this->Form->fieldText('port', $vars->port ?? '2083', ['id' => 'port', 'class' => 'small']);
+                ?>
+            </li>
+            <li>
+                <?php
+                $this->Form->fieldCheckbox('use_ssl', 'true', ($vars->use_ssl ?? 'true') === 'true', ['id' => 'use_ssl']);
+                $this->Form->label($this->_('Iopanel.row_meta.use_ssl', true), 'use_ssl', ['class' => 'inline']);
+                ?>
+            </li>
+            <li>
+                <?php
+                $this->Form->fieldCheckbox('verify_ssl', 'true', ($vars->verify_ssl ?? 'true') === 'true', ['id' => 'verify_ssl']);
+                $this->Form->label($this->_('Iopanel.row_meta.verify_ssl', true), 'verify_ssl', ['class' => 'inline']);
+                ?>
+            </li>
+            <li>
+                <?php
+                $this->Form->label($this->_('Iopanel.row_meta.api_token', true), 'api_token');
+                $this->Form->fieldPassword('api_token', ['id' => 'api_token', 'placeholder' => 'iop_adm_...']);
+                ?>
+                <p class="help-block" style="margin-top:4px;font-size:12px;color:#666;">
+                    <?php $this->_('Iopanel.row_meta.api_token_note'); ?>
+                </p>
+            </li>
+            <li>
+                <?php
+                $this->Form->label($this->_('Iopanel.row_meta.user_name', true), 'user_name');
+                $this->Form->fieldText('user_name', $vars->user_name ?? '', ['id' => 'user_name', 'placeholder' => 'root']);
+                ?>
+            </li>
+            <li>
+                <?php
+                $this->Form->label($this->_('Iopanel.row_meta.password', true), 'password');
+                $this->Form->fieldPassword('password', ['id' => 'password']);
+                ?>
+            </li>
+            <li>
+                <?php
+                $this->Form->label($this->_('Iopanel.row_meta.account_limit', true), 'account_limit');
+                $this->Form->fieldText('account_limit', $vars->account_limit ?? '', ['id' => 'account_limit', 'class' => 'small', 'placeholder' => 'Unlimited']);
+                ?>
+            </li>
+        </ul>
+    </div>
+
+    <div class="title_row">
+        <h3><?php $this->_('Iopanel.add_row.name_servers_title'); ?></h3>
+    </div>
+    <div class="pad">
+        <div class="links_row">
+            <a class="btn btn-default btn-sm pull-right ns_row_add" href="#">
+                <i class="fas fa-plus"></i> <span><?php $this->_('Iopanel.add_row.name_server_btn'); ?></span>
+            </a>
+        </div>
+        <table class="table">
+            <thead>
+                <tr class="heading_row">
+                    <td><?php $this->_('Iopanel.add_row.name_server_col'); ?></td>
+                    <td><?php $this->_('Iopanel.add_row.name_server_host_col'); ?></td>
+                    <td class="last"></td>
+                </tr>
+            </thead>
+            <tbody>
+                <?php
+                $name_servers = (!empty($vars->name_servers) && is_array($vars->name_servers)) ? $vars->name_servers : ['', ''];
+                foreach ($name_servers as $i => $ns) {
+                ?>
+                <tr class="ns_row<?php echo ($i % 2 === 1) ? ' odd_row' : ''; ?>">
+                    <td><?php $this->_('Iopanel.add_row.name_server', false, '<span>' . ($i + 1) . '</span>'); ?></td>
+                    <td><?php $this->Form->fieldText('name_servers[]', $ns, ['placeholder' => 'ns' . ($i + 1) . '.example.com']); ?></td>
+                    <td><a href="#" class="manage ns_row_remove"><?php $this->_('Iopanel.add_row.remove_name_server'); ?></a></td>
+                </tr>
+                <?php } ?>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="title_row">
+        <h3><?php $this->_('Iopanel.add_row.notes_title'); ?></h3>
+    </div>
+    <div class="pad">
+        <ul>
+            <li>
+                <?php $this->Form->fieldTextarea('notes', $vars->notes ?? ''); ?>
+            </li>
+        </ul>
+    </div>
+
+    <div class="button_row">
+        <?php $this->Form->fieldSubmit('save', $this->_('Iopanel.add_row.add_btn', true), ['class' => 'btn btn-primary pull-right']); ?>
+    </div>
+    <?php $this->Form->end(); ?>
+</div>
+<?php $this->Widget->end(); ?>
+
+<script type="text/javascript">
+$(document).ready(function() {
+    $('.ns_row_add').click(function(e) {
+        e.preventDefault();
+        var fields = $('tr.ns_row:first').clone(true);
+        fields.find('input').val('');
+        $('tr.ns_row:last').after(fields);
+        updateNsRows();
+    });
+    $('.ns_row_remove').click(function(e) {
+        e.preventDefault();
+        if ($('tr.ns_row').length > 1) {
+            $(this).closest('tr').remove();
+            updateNsRows();
+        }
+    });
+    function updateNsRows() {
+        var i = 0;
+        $('tr.ns_row').each(function() {
+            $(this).toggleClass('odd_row', i % 2 === 1);
+            $('td:first span', this).text(i + 1);
+            i++;
+        });
+    }
+});
+</script>

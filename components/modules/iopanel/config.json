@@ -1,0 +1,40 @@
+{
+    "version": "2.0.0",
+    "name": "Iopanel.name",
+    "description": "Iopanel.description",
+    "authors": [
+        {
+            "name": "ioPanel",
+            "url": "https://iopanel.io"
+        }
+    ],
+    "service": {
+        "name_key": "iopanel_domain"
+    },
+    "module": {
+        "row": "Iopanel.module_row",
+        "rows": "Iopanel.module_row_plural",
+        "group": "Iopanel.module_group",
+        "row_key": "server_name"
+    },
+    "email_tags": {
+        "module": [
+            "host_name",
+            "ip_address",
+            "port",
+            "name_servers"
+        ],
+        "package": [
+            "package",
+            "shell",
+            "backup",
+            "auto_ssl"
+        ],
+        "service": [
+            "iopanel_domain",
+            "iopanel_username",
+            "iopanel_password",
+            "iopanel_ip"
+        ]
+    }
+}
