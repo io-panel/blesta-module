@@ -1,0 +1,212 @@
+<?php /** @var View $this **/ ?>
+
+<?php
+$link_buttons = [
+    [
+        'name' => $this->_('Iopanel.add_module_row', true),
+        'attributes' => ['href' => $this->base_uri . 'settings/company/modules/addrow/' . $module->id],
+    ],
+    [
+        'name' => $this->_('Iopanel.add_module_group', true),
+        'attributes' => ['href' => $this->base_uri . 'settings/company/modules/addgroup/' . $module->id],
+    ],
+];
+
+$tabs = [
+    [
+        'name' => $this->_('Iopanel.manage.tab_rows', true),
+        'current' => true,
+        'attributes' => [
+            'class' => 'rows',
+            'href' => '#tab_rows',
+            'id' => 'rows_tab',
+            'data-bs-toggle' => 'tab',
+            'role' => 'tab',
+        ],
+    ],
+    [
+        'name' => $this->_('Iopanel.manage.tab_groups', true),
+        'current' => false,
+        'attributes' => [
+            'class' => 'groups',
+            'href' => '#tab_groups',
+            'id' => 'groups_tab',
+            'data-bs-toggle' => 'tab',
+            'role' => 'tab',
+        ],
+    ],
+];
+
+$this->Widget->clear();
+$this->Widget->setLinkButtons($link_buttons);
+$this->Widget->setTabs($tabs);
+$this->Widget->setBodyWrapper(false);
+$this->Widget->create(
+    $this->_(
+        'AdminCompanyModules.manage.boxtitle_manage',
+        true,
+        isset($module->name) ? $this->Html->safe($module->name) : null
+    ),
+    ['id' => 'manage_iopanel']
+);
+?>
+
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="tab_rows" role="tabpanel">
+        <?php
+        $num_rows = count($module->rows ?? []);
+        if ($num_rows > 0) {
+        ?>
+            <table class="table">
+                <thead>
+                <tr>
+                    <th><span><?php $this->_('Iopanel.manage.module_rows_heading.name'); ?></span></th>
+                    <th><span><?php $this->_('Iopanel.manage.module_rows_heading.hostname'); ?></span></th>
+                    <th><span><?php $this->_('Iopanel.manage.module_rows_heading.accounts'); ?></span></th>
+                    <th><span><?php $this->_('Iopanel.manage.module_rows_heading.options'); ?></span></th>
+                </tr>
+                </thead>
+                <tbody>
+                <?php for ($i = 0; $i < $num_rows; $i++) {
+                    $row = $module->rows[$i];
+                    $count = (int) ($row->meta->account_count ?? 0);
+                    $limitRaw = trim((string) ($row->meta->account_limit ?? ''));
+                    $isOver = ($limitRaw !== '' && (int) $limitRaw > 0 && $count > (int) $limitRaw);
+                ?>
+                    <tr>
+                        <td><?php echo $this->Html->safe($row->meta->server_name ?? ''); ?></td>
+                        <td><?php echo $this->Html->safe($row->meta->host_name ?? ''); ?>:<?php echo $this->Html->safe($row->meta->port ?? '2083'); ?></td>
+                        <td<?php echo $isOver ? ' class="text-danger"' : ''; ?>>
+                            <?php
+                            $this->_(
+                                'Iopanel.manage.module_rows.count',
+                                false,
+                                $count,
+                                ($limitRaw === '' || (int) $limitRaw === 0) ? '∞' : (int) $limitRaw
+                            );
+                            ?>
+                        </td>
+                        <td>
+                            <a href="<?php echo $this->Html->safe(
+                                $this->base_uri . 'settings/company/modules/editrow/' .
+                                ($module->id ?? null) . '/' .
+                                ($row->id ?? null) . '/'
+                            ); ?>" class="btn btn-sm btn-outline-secondary" title="<?php $this->_('Iopanel.manage.module_rows.edit'); ?>">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+
+                            <?php
+                            $this->Form->create($this->base_uri . 'settings/company/modules/deleterow/', [
+                                'class' => 'd-inline',
+                            ]);
+                            $this->Form->fieldHidden('id', $module->id ?? null);
+                            $this->Form->fieldHidden('row_id', $row->id ?? null);
+                            ?>
+                            <button type="button" class="btn btn-sm btn-outline-danger modal-confirm-delete" data-confirm-message="<?php echo $this->Html->safe($this->_('Iopanel.manage.module_rows.confirm_delete', true)); ?>" title="<?php $this->_('Iopanel.manage.module_rows.delete'); ?>">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                            <?php $this->Form->end(); ?>
+                        </td>
+                    </tr>
+                <?php } ?>
+                </tbody>
+            </table>
+        <?php
+        } else {
+        ?>
+            <div class="card-body text-center text-muted py-5">
+                <i class="bi bi-server" style="font-size: 3rem; opacity: 0.3;"></i>
+                <p class="mt-3 mb-0"><?php $this->_('Iopanel.manage.module_rows_no_results'); ?></p>
+            </div>
+        <?php
+        }
+        ?>
+    </div>
+
+    <div class="tab-pane fade" id="tab_groups" role="tabpanel">
+        <?php
+        $num_groups = count($module->groups ?? []);
+        if ($num_groups > 0) {
+        ?>
+            <table class="table">
+                <thead>
+                <tr>
+                    <th><span><?php $this->_('Iopanel.manage.module_groups_heading.name'); ?></span></th>
+                    <th><span><?php $this->_('Iopanel.manage.module_groups_heading.servers'); ?></span></th>
+                    <th><span><?php $this->_('Iopanel.manage.module_rows_heading.accounts'); ?></span></th>
+                    <th><span><?php $this->_('Iopanel.manage.module_groups_heading.options'); ?></span></th>
+                </tr>
+                </thead>
+                <tbody>
+                <?php for ($i = 0; $i < $num_groups; $i++) {
+                    $group = $module->groups[$i];
+                    $rows = (array) ($group->rows ?? []);
+                    $row_count = 0;
+                    $row_total = 0;
+                    $row_availability = 0;
+                    foreach ($rows as $row) {
+                        $row_count += (int) ($row->meta->account_count ?? 0);
+                        $limitStr = trim((string) ($row->meta->account_limit ?? ''));
+                        $total = ($limitStr === '' || (int) $limitStr === 0) ? null : (int) $limitStr;
+                        $row_total = ($row_total === '∞' || $total === null) ? '∞' : ($row_total + $total);
+                        if ($total !== null) {
+                            $avail = $total - (int) ($row->meta->account_count ?? 0);
+                            $row_availability += max(0, $avail);
+                        }
+                    }
+                ?>
+                    <tr>
+                        <td><?php echo $this->Html->safe($group->name ?? ''); ?></td>
+                        <td><?php echo count($rows); ?></td>
+                        <td<?php echo ($row_total !== '∞' && $row_count > $row_total) ? ' class="text-danger"' : ''; ?>>
+                            <?php
+                            $this->_(
+                                $row_total !== '∞' ? 'Iopanel.manage.module_rows.count_server_group' : 'Iopanel.manage.module_rows.count',
+                                false,
+                                $row_count,
+                                $row_total,
+                                $row_availability
+                            );
+                            ?>
+                        </td>
+                        <td>
+                            <a href="<?php echo $this->Html->safe(
+                                $this->base_uri . 'settings/company/modules/editgroup/' .
+                                ($module->id ?? null) . '/' .
+                                ($group->id ?? null) . '/'
+                            ); ?>" class="btn btn-sm btn-outline-secondary" title="<?php $this->_('Iopanel.manage.module_groups.edit'); ?>">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+
+                            <?php
+                            $this->Form->create($this->base_uri . 'settings/company/modules/deletegroup/', [
+                                'class' => 'd-inline',
+                            ]);
+                            $this->Form->fieldHidden('id', $module->id ?? null);
+                            $this->Form->fieldHidden('group_id', $group->id ?? null);
+                            ?>
+                            <button type="button" class="btn btn-sm btn-outline-danger modal-confirm-delete" data-confirm-message="<?php echo $this->Html->safe($this->_('Iopanel.manage.module_groups.confirm_delete', true)); ?>" title="<?php $this->_('Iopanel.manage.module_groups.delete'); ?>">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                            <?php $this->Form->end(); ?>
+                        </td>
+                    </tr>
+                <?php } ?>
+                </tbody>
+            </table>
+        <?php
+        } else {
+        ?>
+            <div class="card-body text-center text-muted py-5">
+                <i class="bi bi-collection" style="font-size: 3rem; opacity: 0.3;"></i>
+                <p class="mt-3 mb-0"><?php $this->_('Iopanel.manage.module_groups_no_results'); ?></p>
+            </div>
+        <?php
+        }
+        ?>
+    </div>
+</div>
+
+<?php
+$this->Widget->end();
+?>

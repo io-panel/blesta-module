@@ -1,0 +1,52 @@
+<div class="table-responsive">
+    <table class="table table-curved table-striped">
+        <thead>
+            <tr>
+                <th><i class="fas fa-share fa-flip-vertical"></i></th>
+                <th><?php $this->_('Iopanel.service_info.username'); ?></th>
+                <th><?php $this->_('Iopanel.service_info.password'); ?></th>
+                <th><?php $this->_('Iopanel.service_info.server'); ?></th>
+                <th><?php $this->_('Iopanel.service_info.ip'); ?></th>
+                <th><?php $this->_('Iopanel.service_info.options'); ?></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td></td>
+                <td><code><?php echo $this->Html->safe($service_fields->iopanel_username ?? ''); ?></code></td>
+                <td><code><?php echo $this->Html->safe($service_fields->iopanel_password ?? ''); ?></code></td>
+                <td><?php echo $this->Html->safe($module_row->meta->host_name ?? ''); ?></td>
+                <td><?php echo $this->Html->safe($service_fields->iopanel_ip ?? ($module_row->meta->ip_address ?? '')); ?></td>
+                <td>
+                    <?php
+                    $actionUrl = $this->base_uri . 'services/manage/' . ($service->id ?? '') . '/tabClientActions/';
+                    $this->Form->create($actionUrl, ['target' => '_blank', 'style' => 'display:inline-block;margin-right:8px;']);
+                    $this->Form->fieldHidden('iopanel_action', 'sso_panel');
+                    ?>
+                    <a href="#" onclick="this.closest('form').submit(); return false;">
+                        <i class="fas fa-sign-in-alt"></i> <?php $this->_('Iopanel.service_info.option_login'); ?>
+                    </a>
+                    <?php $this->Form->end(); ?>
+
+                    <?php
+                    $this->Form->create($actionUrl, ['target' => '_blank', 'style' => 'display:inline-block;margin-right:8px;']);
+                    $this->Form->fieldHidden('iopanel_action', 'sso_webmail');
+                    ?>
+                    <a href="#" onclick="this.closest('form').submit(); return false;">
+                        <i class="fas fa-envelope"></i> <?php $this->_('Iopanel.service_info.option_webmail'); ?>
+                    </a>
+                    <?php $this->Form->end(); ?>
+
+                    <?php
+                    $this->Form->create($actionUrl, ['target' => '_blank', 'style' => 'display:inline-block;']);
+                    $this->Form->fieldHidden('iopanel_action', 'sso_phpmyadmin');
+                    ?>
+                    <a href="#" onclick="this.closest('form').submit(); return false;">
+                        <i class="fas fa-database"></i> <?php $this->_('Iopanel.service_info.option_phpmyadmin'); ?>
+                    </a>
+                    <?php $this->Form->end(); ?>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>

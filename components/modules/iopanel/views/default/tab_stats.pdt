@@ -1,0 +1,174 @@
+<?php /** @var View $this **/ ?>
+
+<?php if (!empty($success_message)) { ?>
+<div class="alert alert-success mb-3">
+    <i class="bi bi-check-circle me-1"></i> <?php echo $this->Html->safe($success_message); ?>
+</div>
+<?php } ?>
+
+<?php if (!empty($error_message)) { ?>
+<div class="alert alert-danger mb-3">
+    <i class="bi bi-exclamation-triangle me-1"></i> <?php echo $this->Html->safe($error_message); ?>
+</div>
+<?php } ?>
+
+<h6 class="form-section-header"><?php $this->_('Iopanel.tab_stats.actions_title'); ?></h6>
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <?php
+    $this->Form->create(null, ['target' => '_blank', 'class' => 'd-inline']);
+    $this->Form->fieldHidden('iopanel_action', 'sso_panel');
+    $this->Form->fieldSubmit('submit_sso', $this->_('Iopanel.tab_stats.btn_login', true), ['class' => 'btn btn-primary btn-sm']);
+    $this->Form->end();
+
+    $this->Form->create(null, ['class' => 'd-inline']);
+    $this->Form->fieldHidden('iopanel_action', 'run_autossl');
+    $this->Form->fieldSubmit('submit_autossl', $this->_('Iopanel.tab_stats.btn_autossl', true), ['class' => 'btn btn-outline-secondary btn-sm']);
+    $this->Form->end();
+
+    $this->Form->create(null, ['class' => 'd-inline']);
+    $this->Form->fieldHidden('iopanel_action', 'toggle_shell');
+    $this->Form->fieldSubmit('submit_shell', $this->_('Iopanel.tab_stats.btn_toggle_shell', true), ['class' => 'btn btn-outline-secondary btn-sm']);
+    $this->Form->end();
+
+    $this->Form->create(null, ['class' => 'd-inline']);
+    $this->Form->fieldHidden('iopanel_action', 'toggle_backup');
+    $this->Form->fieldSubmit('submit_backup', $this->_('Iopanel.tab_stats.btn_toggle_backup', true), ['class' => 'btn btn-outline-secondary btn-sm']);
+    $this->Form->end();
+
+    $this->Form->create(null, ['class' => 'd-inline']);
+    $this->Form->fieldHidden('iopanel_action', 'toggle_autossl');
+    $this->Form->fieldSubmit('submit_toggle_autossl', $this->_('Iopanel.tab_stats.btn_toggle_autossl', true), ['class' => 'btn btn-outline-secondary btn-sm']);
+    $this->Form->end();
+    ?>
+</div>
+
+<?php if (!empty($account)) { ?>
+<h6 class="form-section-header"><?php $this->_('Iopanel.tab_stats.info_title'); ?></h6>
+<div class="mb-4">
+    <table class="table">
+        <thead>
+            <tr>
+                <th style="width:35%;">Field</th>
+                <th>Value</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Status</td>
+                <td>
+                    <strong><?php echo $this->Html->safe($account['status'] ?? 'Unknown'); ?></strong>
+                    <?php if (!empty($account['suspension']['reason'])) { ?>
+                        (<?php echo $this->Html->safe($account['suspension']['reason']); ?>)
+                    <?php } ?>
+                </td>
+            </tr>
+            <tr>
+                <td>Domains</td>
+                <td><code><?php echo $this->Html->safe(!empty($account['domains']) && is_array($account['domains']) ? implode(', ', $account['domains']) : 'None'); ?></code></td>
+            </tr>
+            <tr>
+                <td>Username / Owner</td>
+                <td><code><?php echo $this->Html->safe($account['username'] ?? ''); ?></code> / <?php echo $this->Html->safe($account['owner'] ?? 'root'); ?></td>
+            </tr>
+            <tr>
+                <td>Package</td>
+                <td><?php echo $this->Html->safe($account['package'] ?? ''); ?></td>
+            </tr>
+            <tr>
+                <td>IPv4 / IPv6</td>
+                <td>
+                    <code><?php echo $this->Html->safe($account['ipv4'] ?? 'None'); ?></code>
+                    /
+                    <code><?php echo $this->Html->safe(!empty($account['ipv6']) ? $account['ipv6'] : 'None'); ?></code>
+                </td>
+            </tr>
+            <tr>
+                <td>Home Directory</td>
+                <td><code><?php echo $this->Html->safe($account['home_dir'] ?? ''); ?></code></td>
+            </tr>
+            <tr>
+                <td>Shell / Backups / AutoSSL</td>
+                <td>
+                    SSH: <strong><?php echo (($account['shell'] ?? '/bin/false') === '/bin/bash') ? 'Enabled (/bin/bash)' : 'Disabled (/bin/false)'; ?></strong> &middot;
+                    Backups: <strong><?php echo !empty($account['backup']) ? 'Enabled' : 'Disabled'; ?></strong> &middot;
+                    AutoSSL: <strong><?php echo !empty($account['auto_ssl']) ? 'Enabled' : 'Disabled'; ?></strong>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<?php } ?>
+
+<?php if (!empty($stats)) {
+    $diskLimitLabel = (string) ($stats['disk_usage_limit_pretty'] ?? 'Unlimited');
+    if (strcasecmp($diskLimitLabel, 'unlimited') === 0) {
+        $diskLimitLabel = 'Unlimited';
+    }
+    $bwLimitLabel = (string) ($stats['bandwidth_usage_limit_pretty'] ?? 'Unlimited');
+    if (strcasecmp($bwLimitLabel, 'unlimited') === 0) {
+        $bwLimitLabel = 'Unlimited';
+    }
+?>
+<h6 class="form-section-header"><?php $this->_('Iopanel.tab_stats.usage_title'); ?></h6>
+<div class="mb-4">
+    <table class="table">
+        <thead>
+            <tr>
+                <th style="width:35%;">Resource</th>
+                <th>Used</th>
+                <th>Limit</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Disk Usage</td>
+                <td><?php echo $this->Html->safe($stats['disk_usage_pretty'] ?? '0 B'); ?> (<?php echo (float) ($stats['disk_usage_percentage'] ?? 0); ?>%)</td>
+                <td><?php echo $this->Html->safe($diskLimitLabel); ?></td>
+            </tr>
+            <tr>
+                <td>Monthly Bandwidth</td>
+                <td><?php echo $this->Html->safe($stats['bandwidth_usage_pretty'] ?? '0 B'); ?> (<?php echo (float) ($stats['bandwidth_usage_percentage'] ?? 0); ?>%)</td>
+                <td><?php echo $this->Html->safe($bwLimitLabel); ?></td>
+            </tr>
+            <?php foreach ($quotas as $quota) { ?>
+            <tr>
+                <td><?php echo $this->Html->safe($quota['label']); ?></td>
+                <td><?php echo (int) $quota['used']; ?></td>
+                <td><?php echo $this->Html->safe($quota['limit']); ?></td>
+            </tr>
+            <?php } ?>
+        </tbody>
+    </table>
+</div>
+<?php } ?>
+
+<?php if (!empty($account) && (count($ip_options['ipv4'] ?? []) > 1 || !empty($ip_options['ipv6']))) { ?>
+<h6 class="form-section-header"><?php $this->_('Iopanel.tab_stats.ip_title'); ?></h6>
+<div class="mb-3">
+    <?php
+    $this->Form->create();
+    $this->Form->fieldHidden('iopanel_action', 'change_ip');
+    ?>
+    <div class="row g-3">
+        <?php if (!empty($ip_options['ipv4'])) { ?>
+        <div class="col-md-6">
+            <label for="iopanel_ipv4" class="form-label">IPv4 Address</label>
+            <?php $this->Form->fieldSelect('ipv4', $ip_options['ipv4'], $account['ipv4'] ?? '', ['id' => 'iopanel_ipv4', 'class' => 'form-select']); ?>
+        </div>
+        <?php } ?>
+        <?php if (!empty($ip_options['ipv6'])) { ?>
+        <div class="col-md-6">
+            <label for="iopanel_ipv6" class="form-label">IPv6 Address</label>
+            <?php
+            $ipv6Select = array_merge(['__unassign__' => 'None (Unassigned)'], $ip_options['ipv6']);
+            $this->Form->fieldSelect('ipv6', $ipv6Select, !empty($account['ipv6']) ? $account['ipv6'] : '__unassign__', ['id' => 'iopanel_ipv6', 'class' => 'form-select']);
+            ?>
+        </div>
+        <?php } ?>
+    </div>
+    <div class="mt-3">
+        <?php $this->Form->fieldSubmit('save_ip', $this->_('Iopanel.tab_stats.btn_update_ip', true), ['class' => 'btn btn-primary btn-sm']); ?>
+    </div>
+    <?php $this->Form->end(); ?>
+</div>
+<?php } ?>
